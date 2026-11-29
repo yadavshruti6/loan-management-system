@@ -19,6 +19,17 @@ const UserSchema = new mongoose.Schema({
   }
 });
 
+// Central fix: never serialise the bcrypt password hash. Any response that
+// returns a user document (signup / login / me) goes through toJSON, so the
+// hash is stripped even if a controller forgets to strip it explicitly.
+const stripPassword = (_doc: any, ret: any) => {
+  delete ret.password;
+  return ret;
+};
+
+UserSchema.set("toJSON", { transform: stripPassword });
+UserSchema.set("toObject", { transform: stripPassword });
+
 UserSchema.pre("save", async function (next) {
   const user: any = this;
 
